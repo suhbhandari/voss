@@ -18,7 +18,9 @@ class Word():
 	   
 	'''
 	
-	def __init__(self, onset, nucleus, coda, percept = None, pn = 0):
+	def __init__(self, onset, nucleus, coda, l_prod = 50, percept = None, pn = 0):
+		# RECONSTRUCTED (2026-12): l_prod added to match the calls in the development
+		# Agent/Game_fns/Convention; the original development Word.py was not in the upload.
 		'''
 		tag is the word ID i.e. String
 		In phase 2, ID is set by the elder group's pronunciation
@@ -30,6 +32,7 @@ class Word():
 		self.count = 0
 		
 		self.noise = pn
+		self.l_prod = l_prod #range of noise in production of vowel length
 
 		self.onset = onset
 		self.nucleus = nucleus
@@ -118,8 +121,10 @@ class Word():
 
 			#constraint: length of imitation needs to be in range [100..300]
 			#random number in that range and within original length+-50
-			length_min = max([100, (l - 50)])
-			length_max = min([length_min+50, 300])
+			#RECONSTRUCTED: mirrors Agent.guess_by_margin in the development version
+			lp = self.l_prod
+			length_min = max([50, (l - lp)])
+			length_max = min([length_min+(lp*2), 300])
 
 			new_e1, new_e2 = rand_y, rand_x 
 			new_length = randint(length_min, length_max)
@@ -192,7 +197,7 @@ class Word():
 		onset_cc = Segment.Segment(onset.name, ofl, onset.symbol)
 		coda_cc = Segment.Segment(coda.name, cfl, coda.symbol)
 		
-		form = Word(onset_cc, nuc, coda_cc, self.percept, self.noise)
+		form = Word(onset_cc, nuc, coda_cc, self.l_prod, self.percept, self.noise)
 		
 		return form
 
