@@ -170,7 +170,7 @@ class Phonology:
 		mi = .1
 		ma = .5
 		
-		if pos is 2: #coda
+		if pos == 2: #coda
 			if assim:
 				n = self.raise_v(n, mi, ma)
 				n = self.front_v(n, mi, ma)
@@ -340,7 +340,7 @@ class Phonology:
 		o, n, c = syll
 		#lengthen preceding vowels
 		
-		if pos is 2:
+		if pos == 2:
 			amount = randint(50, 75)
 			if assim:
 				if (n.length + amount) < 300:
@@ -357,7 +357,7 @@ class Phonology:
 
 	def voiceless(self, syll, pos, assim):
 		o, n, c = syll
-		if pos is 2: #coda
+		if pos == 2: #coda
 			amount = randint(50, 75)
 			if (assim and ( (n.length - amount) >= 75)):
 				n.length -= amount
@@ -503,7 +503,7 @@ class Phonology:
 		
 		amount = randint(0, 50) #up to 50 ms
 		
-		if pos is 2: #stop is in the coda
+		if pos == 2: #stop is in the coda
 			if (assim and ( (n.length - amount) > 50) ):
 				n.length -= amount #reduce length
 			elif ( (n.length + amount) < 300):
@@ -532,7 +532,7 @@ class Phonology:
 
 		mi = .1
 		ma = .5
-		if pos is 2:
+		if pos == 2:
 
 			if assim:
 				n = self.lower_v(n, mi, ma)

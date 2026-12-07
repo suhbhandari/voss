@@ -192,8 +192,8 @@ class Word():
 		
 		morph_chance = 75 # 75% chance for each feature to be included
 
-		ofl = [f for f in onset.features if ((randint(0, 99) < morph_chance) or f is "null")]
-		cfl = [f for f in coda.features if ((randint(0, 99) < morph_chance)  or f is "null")]		
+		ofl = [f for f in onset.features if ((randint(0, 99) < morph_chance) or f == "null")]
+		cfl = [f for f in coda.features if ((randint(0, 99) < morph_chance)  or f == "null")]		
 		onset_cc = Segment.Segment(onset.name, ofl, onset.symbol)
 		coda_cc = Segment.Segment(coda.name, cfl, coda.symbol)
 		
@@ -402,7 +402,7 @@ class Word():
 			wv_copy, wv_counts = self.vowel_hist.pop(wv_vci)
 			
 			new_sv_counts = sv_counts + wv_counts
-			if ( len(self.vowel_hist) is 0 or
+			if ( len(self.vowel_hist) == 0 or
 				 new_sv_counts > self.vowel_hist[0][1]):
 				self.vowel_hist.insert(0, (sv_copy, new_sv_counts))
 				self.set_percept(sv_copy)

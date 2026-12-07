@@ -434,7 +434,7 @@ class Game_fns:
 		for g in popul:
 			for a in g:
 				a.inc_age()
-				if a.age is adult_age:
+				if a.age == adult_age:
 					a.purge_vwls()
 		chosen = self.micro_agent
 		if (chosen and chosen.age > adult_age):
@@ -3025,7 +3025,7 @@ def menu():
 			run = options[command](False, arg)
 		else:
 			run = options[command]()
-		if run is 2:				#add options if there is an ongoing game
+		if run == 2:				#add options if there is an ongoing game
 			options["extend"] = game.game_extender		
 			#options["trigger"] = game.activate_protos	
 			options["details"] = game.print_all_reps
@@ -3182,9 +3182,7 @@ def param_archive():
 		g.write_report(lang)
 	print("Finished all languages --", ctime())
 	return 2
-		
-		
-		
-		
-		
-menu()
+
+
+if __name__ == "__main__":
+	menu()

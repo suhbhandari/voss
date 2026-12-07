@@ -817,8 +817,8 @@ class Convention:
 
         self.curr_proto_pts = curr_proto_pts
 
-        #if pause is 0, wait for user to click before moving on       
-        if pause is 0:
+        #if pause == 0, wait for user to click before moving on       
+        if pause == 0:
             print("(Click on the chart to continue.)")
             win.getMouse()
 
@@ -936,8 +936,8 @@ class Convention:
 
         self.curr_proto_pts = curr_proto_pts
 
-        #if pause is 0, wait for user to click before moving on       
-        if pause is 0:
+        #if pause == 0, wait for user to click before moving on       
+        if pause == 0:
             print("(Click on the chart to continue.)")
             win.getMouse()
 
@@ -1031,7 +1031,7 @@ class Convention:
         else:
             lines = s+"\n"+self.param_str
 
-        if pause is 0:
+        if pause == 0:
             lines = lines+"\nClick to close."
         message1 = self.label(lines, h)
         message1.draw(win)
@@ -1052,7 +1052,7 @@ class Convention:
 
         #if pause > 0:
             #time.sleep(pause)
-        if pause is 0:
+        if pause == 0:
             win.getMouse()
 
             
@@ -1221,7 +1221,7 @@ class Convention:
         lines = "\n".join([line1, line2, line3])
         self.update_label(tp, lines, 'black')
         self.draw_color_map()
-        if pause is 0:
+        if pause == 0:
             win.getMouse()
             self.close_win()
 

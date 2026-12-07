@@ -763,7 +763,7 @@ class Agent:
 				return
 			
 			if (roll > merge_chance or
-				weaker.weight is 0):  #adding rule: weightless vowels get automatically absorbed
+				weaker.weight == 0):  #adding rule: weightless vowels get automatically absorbed
 				self.merge_abs(weaker, stronger)
 			else:
 				if self.wall_bias:

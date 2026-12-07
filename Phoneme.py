@@ -98,7 +98,7 @@ class Phonology:
         
         amount = randint(0, 50) #up to 50 ms
         
-        if pos is 2: #stop is in the coda
+        if pos == 2: #stop is in the coda
             if assim:
                 n.length -= amount #reduce length
             else:
