@@ -1170,8 +1170,8 @@ class Game_fns:
 				for a in g:
 					split_count = 0
 					for p in pl:
-						splits = [v for v in a.repertoire if (v.name is p.name and v.weight > 0)]
-						if splits:	  #agent has duplicates of p in rep
+						splits = [v for v in a.repertoire if (v.name == p.name and v.weight > 0)]
+						if len(splits) > 1:	  #agent has duplicates of p in rep
 							split_count += 1	
 					if split_count:
 						agent_count += 1
