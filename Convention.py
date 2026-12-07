@@ -209,7 +209,7 @@ class Convention:
             np.carriers = c
             #name = "{0}{1}{2:02d}".format(np.name, "-", 0)
             null_seg = Segment.Segment("-", [])
-            new_word = W(null_seg, np.name, null_seg, np)
+            new_word = W(null_seg, np.name, null_seg, 0, np)
             self.lexicon[name] = (new_word)
             
         self.proto_label = False #label needs to be redrawn to include new prototype
@@ -457,7 +457,7 @@ class Convention:
                 coda = Segment.Segment(coda_name, cd[coda_name])
                 #name = "{0}+{1}+{2}".format(onset, nucleus.name, coda)
                 #new_word = W(name, nucleus, None)
-                new_word = W(onset, nucleus.name, coda, nucleus)
+                new_word = W(onset, nucleus.name, coda, 0, nucleus)
                 lexicon[new_word.id] = new_word
             self.base_weights[nucleus.name] = num_words_vowel
 
@@ -505,7 +505,7 @@ class Convention:
                 coda = r.choice(consonants)
                 #name = "{0}+{1}+{2}".format(onset, nucleus.name, coda)
                 #new_word = W(name, nucleus, None)
-                new_word = W(onset, nucleus.name, coda, nucleus)
+                new_word = W(onset, nucleus.name, coda, 0, nucleus)
                 lexicon[new_word.id] = new_word
             self.base_weights[nucleus.name] = num_words_vowel
 
@@ -557,7 +557,7 @@ class Convention:
                 coda = r.choice(consonants)
                 #name = "{0}+{1}+{2}".format(onset, nucleus.name, coda)
                 #new_word = W(name, nucleus, None)
-                new_word = W(onset, nucleus.name, coda, nucleus)
+                new_word = W(onset, nucleus.name, coda, 0, nucleus)
                 lexicon[new_word.id] = new_word
             self.base_weights[nucleus.name] = (num_words_vowel/(num_words_vowel*pl_len))
         return lexicon  
@@ -1142,7 +1142,8 @@ class Convention:
         '''
         close the window and reset everything so it can be redrawn
         '''
-        self.win.close()
+        if self.win is not None:
+            self.win.close()
         self.win = None
         self.proto_label = None
         self.updating_label = None

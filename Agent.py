@@ -32,7 +32,7 @@ class Agent:
 	#a binary discern/ignore length flag,
 	#perception in ERB units"""
 	
-	def __init__(self, g, a, perc, prox, phone_radius, noise, lf, adapt, prestige):
+	def __init__(self, g, a, perc, prox, phone_radius, noise, lf, adapt, prestige, l_prod, l_perc):
 		'''Arguments: generation number gen and agent index a.
 		repertoire is initially empty'''
 		self.group = g #agents are appended to the population in groups
@@ -48,6 +48,8 @@ class Agent:
 		self.name = (str(self.group)+str(self.ind)) #String id
 		self.chosen = False #micro view highlights a single agent
 		self.family = [] #list of agent ids in this agent's "nuclear family"
+		self.l_prod = l_prod #range of noise in production of vowel length
+		self.l_perc = l_perc #range of perception for length matching 
 
 		self.wall_bias = True
 		self.adaptive = adapt #defunct
@@ -160,9 +162,10 @@ class Agent:
 		rand_y = uniform(floor, ceiling)	 #generate y
 
 		#constraint: length of imitation needs to be in range [100..300]
-		#random number in that range and within original length+-50
-		length_min = max([100, (l - 25)])
-		length_max = min([length_min+50, 300])
+		#random number in that range and within original length+-l_prod
+		lp = self.l_prod
+		length_min = max([50, (l - lp)])
+		length_max = min([length_min+(lp*2), 300])
 
 		new_e1, new_e2 = rand_y, rand_x 
 		new_length = randint(length_min, length_max)
@@ -195,6 +198,7 @@ class Agent:
 		dist_vwls = set([w.percept for w in vocab])
 		#rep = [v for v in self.repertoire if v.weight > 0]
 		self.repertoire = list(dist_vwls)
+		#print(f"Agent {self.name} purged: {len(self.idio)} words -> {len(self.repertoire)} phones")
 		for w in self.idio.values():
 			w.fixed = True
 
@@ -393,7 +397,6 @@ class Agent:
 		v is the vowel being heard
 		w is the context of the vowel (v is w's nucleus)
 		'''
-		vl = v.length <= 200
 		vpd = self.euc
 		closest = 999
 		heaviest = 0
@@ -405,7 +408,9 @@ class Agent:
 		def lm(vi, p):
 			#ld = ( (p.length > 200) == (v.length > 200) ) #old method
 			diff = abs(p.length - vi.length)
-			ld = diff <= (p.length * .5) #signal length is within 50% difference of phone length
+			#ld = diff <= (p.length * .25) #signal length is within 50% difference of phone length
+			l_perc = self.l_perc
+			ld = diff <= l_perc
 			return ld
 		
 		lf = self.length_flag
@@ -426,7 +431,20 @@ class Agent:
 					best_phone = phone
 					heaviest = phone.weight
 					closest = d
-						
+				# cross-category diagnostic
+				if phone.name != v.name:
+					nh_result = nh(phone, w)
+					print(f"  CROSS-CAT: heard {v.name}, considering {phone.name} "
+						f"weight={phone.weight:.4f}, nh={nh_result}, "
+						f"beats_heaviest={phone.weight > heaviest}, "
+						f"word=[{w.onset}][{phone.name}][{w.coda}], "
+						f"original=[{w.onset}][{w.nucleus}][{w.coda}]")
+
+		#Diagnostic print block
+		#if self.age > 0 and heaviest > 0:
+		#	print(f"Age {self.age}: heard {v.name}, matched {best_phone.name if best_phone else None}, heaviest={heaviest:.4f}")
+		#	print([(p.name, round(p.weight,4)) for p in self.repertoire])
+		#End diagnostic block
 		return best_phone
 
 				
@@ -454,7 +472,9 @@ class Agent:
 		w_cod = w.coda
 		w_nuc = w.nucleus
 		phone_n = phone.name
-		pot_w = Word.Word(w_ons, w_nuc, w_cod)
+		lp = self.l_prod
+		#pot_w = Word.Word(w_ons, w_nuc, w_cod, lp, w_cod) #found this bug, should be as below
+		pot_w = Word.Word(w_ons, phone_n, w_cod, lp, w_cod)
 		if (phone_n != w_nuc and pot_w.id in self.idio):
 			return False
 		
@@ -465,8 +485,14 @@ class Agent:
 
 
 	def length_matcher(self, incom_v, intern_p):
+		'''
+		matching methods have an internal lm method
+		don't rely on this one
+		'''
+		l_perc = self.l_perc
 		diff = abs(incom_v.length - intern_p.length)
-		ld = diff <= (intern_p.length * .5) #signal length is within 50% difference of phone length
+		#ld = diff <= (intern_p.length * .25) #signal length is within 50% difference of phone length
+		ld = diff <= l_perc
 		return ld
 			
 			
@@ -515,9 +541,11 @@ class Agent:
 		#p is the incoming signal
 		
 		def lm(v):
+			l_perc = self.l_perc
 			#ld = ( (p.length > 200) == (v.length > 200) ) #old method
 			diff = abs(p.length - v.length)
-			ld = diff <= (v.length * .5) #signal length is within 50% difference of phone length
+			#ld = diff <= (v.length * .25) #signal length is within 50% difference of phone length
+			ld = diff <= l_perc
 			return ld
 		
 		lf = self.length_flag
@@ -595,6 +623,7 @@ class Agent:
 		then the agent doesn't respond.
 		Otherwise, it adds to the word's history and re-weighs its vowels'''
 		wi = w.id
+		lp = self.l_prod
 		if wi in self.idio:
 			word = self.idio[wi]
 			word.add_hist(v)
@@ -602,7 +631,7 @@ class Agent:
 				print(", updates", w.id, end="")
 		else:
 			pn = self.phone_radius_noise
-			new_word = Word.Word(w.onset, w.nucleus, w.coda, None, pn)
+			new_word = Word.Word(w.onset, w.nucleus, w.coda, lp, v, pn)
 			new_word.add_hist(v)
 			self.idio[wi] = new_word
 			if self.chosen:
@@ -610,8 +639,7 @@ class Agent:
 				
 		#update weights
 		#self.weigh_vowels()
-		
-#uncomment both of these to reinstate conflict resolution
+		#uncomment both of these to reinstate conflict resolution
 		#self.settle_conflicts()
 		#self.weigh_vowels()
 

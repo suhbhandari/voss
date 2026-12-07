@@ -3,7 +3,7 @@ Vowel evolution program driver.
 Run in PYTHON 3 (!)
 with Vowel, Prototype, Word, Agent, Convention, graphics files in same directory
 import time, random, re from Python library
-Last update November 2017 HJMS
+Last major update November 2017 HJMS
 
 HOW TO RUN
 Use 'run' (f5) from IDLE, or
@@ -44,15 +44,17 @@ class Game_fns:
 		pm = self.population_max				#population won't grow beyond this size
 		self.anc_group_size = 150			#ancestor group (first group with matching repertoires) recommended 60+
 		self.g_size = max([2, int( (pm-self.anc_group_size)/al )]) #num. of agents in each age group. If you want to use large numbers, turn off show
-		self.show = False						 #True -> more information is displayed. Turning this off makes runtime shorter
+		self.show = True						 #True -> more information is displayed. Turning this off makes runtime shorter
 		self.color_on = True					#True -> prototypes and vowels are color-coded in graphic reports
 		self.length_flag = True					#True -> all agents discriminate long vs short vowels
 		self.pause_time = 1						#number of seconds to show step reports (0 to wait for click)
-		self.perception = 1.0					  #margin within which agents recognize matches (uniform and static for all agents)				
+		self.perception = 3.0					  #margin within which agents recognize matches (uniform and static for all agents)				
 		self.phone_radius = 0				 #margin within which agents form internal representation
 		self.phone_radius_noise = 0.25			#margin within which agents produce their internal representation when speaking
 		self.prox = -1						   #controls the sensitivity of vowels in agent's reps
 		#PROX NOTE: prox is in ERB units and is added to vowel.weight
+		self.l_prod = 50
+		self.l_perc = 50
 		self.num_adults = self.anc_group_size
 		self.num_children = 0
 		self.num_babies = 0
@@ -60,13 +62,13 @@ class Game_fns:
 		self.adapt_perc = 0						#amount agents modify perception from feedback (0 will disable)
 		self.social = 0							#social prestige ranking levels (0 will diable)
 		
-		self.lang_fn = "welsh"
+		self.lang_fn = "arrernte"
 		self.base = self.languages[self.lang_fn]   #base convention, which can be overwritten in the menu interface
 
 		self.lex_size = 50					   #override the Convention default
 		self.convention = Convention.Convention(self.show, self.color_on, self.lex_size)  #Convention tracks the prototypes
 		self.convention.str_to_protos(self.base)#Convention reads in a string and splits into keys
-		self.use_ipa_symbols = True
+		self.use_ipa_symbols = False
 		if self.use_ipa_symbols:
 			self.convention.plot = self.convention.plot_symbols
 		else:
@@ -254,6 +256,8 @@ class Game_fns:
 		#gs = max([1, int( (pm-ta) / (al - len(popul)) )] )
 		gs = max([2, int(ta * gr)]) #add at least two new agents every step
 		self.g_size = gs
+		l_prod = self.l_prod
+		l_perc = self.l_perc
 		if (ta+gs) <= pm:  #population growth control. Peak population size = g_size * max_groups
 			a = Agent.Agent
 			gc = self.g_count+1
@@ -264,7 +268,7 @@ class Game_fns:
 			pn = self.phone_radius_noise
 			ap = self.adapt_perc
 			gp = self.get_prestige
-			babies = [a(gc, i, bp, pm, prod, pn, lf, ap, gp()) for i in range(gs)]
+			babies = [a(gc, i, bp, pm, prod, pn, lf, ap, gp(), l_prod, l_perc) for i in range(gs)]
 			popul.append(babies)
 			self.total_agents += gs
 			self.g_count = gc
@@ -376,12 +380,14 @@ class Game_fns:
 
 
 	def sample_agent_words(self, vocab, lim = 0):
-		vg = [w for w in vocab.values()]
-		if len(vg):
-			if lim:
-				return sample(vg, lim)
-			return vg
-		return None
+				from random import shuffle #suggested by Sean
+				vg = [w for w in vocab.values()]
+				shuffle(vg) #suggested by Sean
+				if len(vg):
+						if lim:
+								return sample(vg, lim)
+						return vg
+				return None
 
 
 
@@ -506,7 +512,13 @@ class Game_fns:
 		lex = c.lexicon.items()
 		for (w_id, word) in lex:
 			nuc = word.nucleus
-			word_vowels = (a.idio[w_id].percept for g in agents for a in g if w_id in a.idio)
+			word_vowels = [a.idio[w_id].percept for g in agents for a in g if w_id in a.idio]
+			 # Add this diagnostic block:
+			#none_count = sum(1 for g in agents for a in g if w_id in a.idio and a.idio[w_id].percept is None)
+			#total_count = sum(1 for g in agents for a in g if w_id in a.idio)
+			#if none_count > 0:
+			#	print(f"Word {w_id}: {none_count}/{total_count} agents have None percept")
+			# End diagnostic block
 			if word_vowels:
 				word_proto = c.get_word_prototype(word_vowels, w_id) # word
 				adult_vowels.append(word_proto)
@@ -540,7 +552,7 @@ class Game_fns:
 		lex = c.lexicon.items()
 		for (w_id, word) in lex:
 			nuc = word.nucleus
-			word_vowels = ((a.idio[w_id]).get_vowel() for g in agents for a in g if w_id in a.idio)
+			word_vowels = [(a.idio[w_id]).get_vowel() for g in agents for a in g if w_id in a.idio]
 			if word_vowels:
 				word_proto = c.get_word_prototype(word_vowels, w_id) 
 				adult_vowels.append(word_proto)
@@ -1252,21 +1264,21 @@ class Game_fns:
 		fl = str(self.functional_load)
 		
 
-		s1 = "-{0:9} ({1:^5})   -{2:9} ({3:^5})   -{4:9} ({5:^5})   -{6:9} ({7:^5})".format("SHOW", ss, "SIZE", pl, "LIFESPAN", al, "LEX", ls)
+		s1 = "-{0:9}({1:^5})   -{2:9}({3:^5})   -{4:9}({5:^5})   -{6:9}({7:^5})".format("SHOW", ss, "SIZE", pl, "LIFESPAN", al, "LEX", ls)
 		print(s1)
 		
-		s2 = "-{0:9} ({1:^5})   -{2:9} ({3:^5})   -{4:9} ({5:^5})   -{6:9} ({7:^5})".format("CYCLES", nc, "PHONE", pr, "NOISE", prn, "MARGIN", pm)
+		s2 = "-{0:9}({1:^5})   -{2:9}({3:^5})   -{4:9}({5:^5})   -{6:9}({7:^5})".format("CYCLES", nc, "PHONE", pr, "NOISE", prn, "MARGIN", pm)
 		print(s2)
 		
 
-		s3 = "-{0:9} ({1:^5})   -{2:9} ({3:^5})   -{4:9} ({5:^5})   -{6:9} ({7:^5})".format("FAMILY", fs, "CONTACTS", ca, "WORDS", cw, "PROX", gbm)
+		s3 = "-{0:9}({1:^5})   -{2:9}({3:^5})   -{4:9}({5:^5})   -{6:9}({7:^5})".format("FAMILY", fs, "CONTACTS", ca, "WORDS", cw, "PROX", gbm)
 		print(s3)
 
-		s4 = "-{0:9} ({1:^5})   -{2:9} ({3:^5})   -{4:9} ({5:^5})   -{6:9} ({7:^5})".format("ARMCHAIR", av, "MICRO", mm, "REPEATS", nr, "FUNC", fl)
+		s4 = "-{0:9}({1:^5})   -{2:9}({3:^5})   -{4:9}({5:^5})   -{6:9}({7:^5})".format("ARMCHAIR", av, "MICRO", mm, "REPEATS", nr, "FUNC", fl)
 		print(s4)
 
-		s6 = "-LANGUAGE  ({0})".format(self.lang_fn)
-		print(s6)#, "  (-CHARTS to view all)")
+		s6 = "-{0:9}({1:^5})   -{2:9}({3:^5})   -{4:9}({5:^5})".format("LANGUAGE", self.lang_fn, "LENPERC", self.l_perc, "LENPROD", self.l_prod)
+		print(s6)
 		
 		s5 = "\nBASE CONVENTION\n"+self.base+"\n"
 		print(s5)
@@ -1360,7 +1372,9 @@ class Game_fns:
 		
 		####################################################
 		A = Agent.Agent
-		child = A(0, 0, perc, prox, prod, noise, lf, adapt, prest)
+		l_prod = self.l_prod
+		l_perc = self.l_perc
+		child = A(0, 0, perc, prox, prod, noise, lf, adapt, prest, l_prod, l_perc)
 		child.age = 1
 			
 		return child
@@ -1406,7 +1420,7 @@ class Game_fns:
 		prox_addon = -5.0
 		phone_prod_noise = .5 #irrelevant
 		vowel_prod_noise = .25 #supplementary to assimilation; set to 0 for coarticulation only
-		child = A(0, 0, perception, prox_addon, phone_prod_noise, vowel_prod_noise, 1, 0, 0)
+		child = A(0, 0, perception, prox_addon, phone_prod_noise, vowel_prod_noise, 1, 0, 0, 0, 0)
 		child.chosen = True
 		child.age = 1
 	
@@ -1491,7 +1505,7 @@ class Game_fns:
 			print(symbol_name, "undefined in Phonology.Articulations")
 			return
 		symbol = Segment.Segment(symbol_name, fm[symbol_name])
-		w = Word.Word(symbol, vowel, "-", vowel) 
+		w = Word.Word(symbol, vowel, "-", 0, vowel) 
 		w = None
 		child = make_child()
 		child.chosen = True
@@ -1537,6 +1551,8 @@ class Game_fns:
 		gr = self.growth_rate
 		pop_max = self.population_max
 		gp = self.get_prestige
+		l_prod = self.l_prod
+		l_perc = self.l_perc
 		
 		if pop_max <= al:
 			self.population_max = al+1
@@ -1546,7 +1562,7 @@ class Game_fns:
 			c.reset(self.base)
 			self.population = list()
 			ap = self.adapt_perc
-			ancestors = [a(0, j, pm, prox, prod, noise, lf, ap, gp()) for j in range(ags)]
+			ancestors = [a(0, j, pm, prox, prod, noise, lf, ap, gp(), l_prod, l_perc) for j in range(ags)]
 			self.total_agents = ags		  
 			self.population.append(ancestors)
 			self.g_count = 0		#number of groups who have been born
@@ -1605,7 +1621,8 @@ class Game_fns:
 				ap = w.get_vowel() #assimilated vowel
 				dap = a.dissimilate( (w.onset, ap, w.coda) ) #deassimilated assimilated vowel
 				pn = a.phone_radius_noise
-				a.idio[word] = Word.Word(w.onset, w.nucleus, w.coda, dap, pn)
+				lp = a.l_prod
+				a.idio[word] = Word.Word(w.onset, w.nucleus, w.coda, lp, dap, pn)
 				a.repertoire.append(dap)
 				
 		
@@ -1762,6 +1779,63 @@ class Game_fns:
 
 
 
+	def set_l_perc(self, more = False, get = None):
+		'''Overwrite default length perception margin for Agents'''
+		if more:
+			print("Agents use a perceptual range to find matches to incoming signals in their repertoires.")
+			print("The perceptual range is measured in milliseconds.")
+			print("A range between 50-100 is recommended (int).")
+			
+		if not get:
+			perc = input("Agent length matching range: ")
+			if not perc:
+				print("Canceled.")
+				return 1
+		else:
+			perc = eval(get)
+		l_perc = int(perc)
+		
+		#Not sure whether this should have hard limits...
+		
+		while (l_perc < 1 or l_perc > 250):
+			perc = int(input("Try a number between 1 and 250: "))
+		#print("Previewing average perception/proximity margins. Click in the window to close it.")
+		self.l_perc = l_perc
+
+		return 1
+		
+		
+		
+		
+	def set_l_prod(self, more = False, get = None):
+		'''Overwrite default length perception margin for Agents'''
+		if more:
+			print("Agents produce vowels within a range of the length of their cogphone.")
+			print("The production range is measured in milliseconds.")
+			print("A range between 50-100 is recommended (int).")
+			print("Note that the current perceptual range for length is", self.l_perc)
+			
+		if not get:
+			prod = input("Agent length matching range: ")
+			if not prod:
+				print("Canceled.")
+				return 1
+		else:
+			prod = eval(get)
+		l_prod = int(prod)
+		
+		#Not sure whether this should have hard limits...
+		
+		while (l_prod < 1 or l_prod > 250):
+			perc = int(input("Try a number between 1 and 250: "))
+		#print("Previewing average perception/proximity margins. Click in the window to close it.")
+		self.l_prod = l_prod
+
+		return 1
+
+
+
+
 	def switch_length_flag(self, more = False, get = None):
 		'''Change whether Agents view length as contrastive.'''
 		deprecated = True
@@ -1816,17 +1890,20 @@ class Game_fns:
 		lf = self.length_flag
 		ap = self.adapt_perc
 		gp = self.get_prestige
-		phantom_agents = [A(0, 0, perc, prox, prod, noise, lf, ap, gp())]
+		l_perc = self.l_perc
+		l_prod = self.l_prod
+		phantom_agents = [A(0, 0, perc, prox, prod, noise, lf, ap, gp(), l_prod, l_perc)]
 		self.population.insert(0, phantom_agents)
 		vocab = c.lexicon
 		a = phantom_agents[0]
 		gbm = a.guess_by_margin
 		a.age = age
+		lp = a.l_prod
 		for (word, w) in vocab.items():
 			p = w.percept
 			ap = gbm(p)
 			a.repertoire.append(ap)
-			a.idio[word] = Word.Word(w.onset, w.nucleus, w.coda, ap)
+			a.idio[word] = Word.Word(w.onset, w.nucleus, w.coda, lp, ap)
 		print("Exposing population to new word . . .")
 		self.diffuse()
 		self.population.pop(0)
@@ -2906,12 +2983,13 @@ def settings_dict(game):
 			'symbols': game.switch_ipa_symbols,
 			'armchair': game.switch_armchair_var,
 			'lexicon': game.set_lex_size,
-			'func': game.set_func_load,
 			'maturation': game.set_maturity,
 			'dots': game.set_sampling_lim,
 			'growth': game.set_growth,
 			'repeats': game.set_repeats,
-			'custom': game.my_presets
+			'custom': game.my_presets,
+			"lenperc": game.set_l_perc, 
+			"lenprod": game.set_l_prod
 			}
 	return cmds
 
@@ -3029,6 +3107,8 @@ def menu_help():
 	print("family: set the number of family members assigned to each agent")
 	print("sampling: use either 'phones' or 'vowels' for representing the speech community")
 	print("armchair: control whether child agents use perception")
+	print("lenperc: range of perception for vowel length in ms")
+	print("lenprod: range of production for vowel length in ms")
 	return 1
 	
 	
