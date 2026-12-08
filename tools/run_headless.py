@@ -23,7 +23,8 @@ import builtins
 _inp = builtins.input
 builtins.input = lambda *a: "stop"   # the module calls menu() at import time; exit it at once
 with contextlib.redirect_stdout(io.StringIO()):
-    import Game_fns, Convention
+    import Game_fns, Convention, Agent
+    Agent.CROSS_CAT_DIAG = False   # diagnostic print only; no effect on the simulation
 builtins.input = _inp
 
 random.seed(seed)

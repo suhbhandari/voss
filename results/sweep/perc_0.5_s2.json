@@ -1,0 +1,332 @@
+{
+ "seed": 2,
+ "params": {
+  "lang_fn": "spanish",
+  "num_repeats": 20,
+  "anc_group_size": 100,
+  "perception": 0.5
+ },
+ "paradigm": null,
+ "runtime_s": 154.0600471496582,
+ "total_agents": 109,
+ "interactions": 1862500,
+ "n_words": 141,
+ "mean_disp": 0.08045720547026616,
+ "max_disp": 0.8014060961458807,
+ "cls": {
+  "i": {
+   "n": 14,
+   "mean_disp": 0.20264460242731022,
+   "mean_dlen": 57.56917293233083
+  },
+  "e": {
+   "n": 29,
+   "mean_disp": 0.08817838018372631,
+   "mean_dlen": 70.42649727767696
+  },
+  "retracted_a": {
+   "n": 49,
+   "mean_disp": 0.03481458943231482,
+   "mean_dlen": 37.37894736842105
+  },
+  "u": {
+   "n": 37,
+   "mean_disp": 0.0709684944758638,
+   "mean_dlen": 35.09217638691323
+  },
+  "o": {
+   "n": 12,
+   "mean_disp": 0.13487661118389463,
+   "mean_dlen": 30.846491228070175
+  }
+ },
+ "n_changes": 47,
+ "changes": [
+  {
+   "word": "'[-][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5773195876288659
+  },
+  {
+   "word": "'[b][o][l]'",
+   "from_": "o",
+   "to": "rams_horn",
+   "share": 0.5979381443298969
+  },
+  {
+   "word": "'[b][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.6288659793814433
+  },
+  {
+   "word": "'[b][u][t]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.6391752577319587
+  },
+  {
+   "word": "'[d][e][k]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.7731958762886598
+  },
+  {
+   "word": "'[d][e][s]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.711340206185567
+  },
+  {
+   "word": "'[esh][e][esh]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.6391752577319587
+  },
+  {
+   "word": "'[esh][retracted_a][t]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5979381443298969
+  },
+  {
+   "word": "'[esh][u][p]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.5773195876288659
+  },
+  {
+   "word": "'[eth][i][esh]'",
+   "from_": "i",
+   "to": "i:",
+   "share": 0.6185567010309279
+  },
+  {
+   "word": "'[eth][o][p]'",
+   "from_": "o",
+   "to": "o:",
+   "share": 0.5979381443298969
+  },
+  {
+   "word": "'[f][e][esh]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.7216494845360825
+  },
+  {
+   "word": "'[f][e][f]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.7216494845360825
+  },
+  {
+   "word": "'[g][u][k]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.6288659793814433
+  },
+  {
+   "word": "'[h][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5876288659793815
+  },
+  {
+   "word": "'[h][retracted_a][t]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5257731958762887
+  },
+  {
+   "word": "'[k][e][t]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.9278350515463918
+  },
+  {
+   "word": "'[k][e][z]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.8969072164948454
+  },
+  {
+   "word": "'[k][o][z]'",
+   "from_": "o",
+   "to": "o:",
+   "share": 0.8144329896907216
+  },
+  {
+   "word": "'[k][u][h]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.9381443298969072
+  },
+  {
+   "word": "'[k][u][k]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.9690721649484536
+  },
+  {
+   "word": "'[l][e][theta]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.711340206185567
+  },
+  {
+   "word": "'[l][retracted_a][k]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5979381443298969
+  },
+  {
+   "word": "'[l][u][k]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.6288659793814433
+  },
+  {
+   "word": "'[l][u][p]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.5257731958762887
+  },
+  {
+   "word": "'[m][e][z]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.6701030927835051
+  },
+  {
+   "word": "'[m][i][p]'",
+   "from_": "i",
+   "to": "i:",
+   "share": 0.711340206185567
+  },
+  {
+   "word": "'[m][retracted_a][k]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5670103092783505
+  },
+  {
+   "word": "'[m][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.6391752577319587
+  },
+  {
+   "word": "'[p][retracted_a][f]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.9072164948453608
+  },
+  {
+   "word": "'[p][retracted_a][k]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.979381443298969
+  },
+  {
+   "word": "'[r][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5979381443298969
+  },
+  {
+   "word": "'[s][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5670103092783505
+  },
+  {
+   "word": "'[t][i][f]'",
+   "from_": "i",
+   "to": "i:",
+   "share": 0.8247422680412371
+  },
+  {
+   "word": "'[t][o][f]'",
+   "from_": "o",
+   "to": "o:",
+   "share": 0.865979381443299
+  },
+  {
+   "word": "'[t][retracted_a][f]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.865979381443299
+  },
+  {
+   "word": "'[t][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.9587628865979382
+  },
+  {
+   "word": "'[t][u][esh]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.9175257731958762
+  },
+  {
+   "word": "'[t][u][s]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.8762886597938144
+  },
+  {
+   "word": "'[theta][e][esh]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.7010309278350515
+  },
+  {
+   "word": "'[theta][retracted_a][p]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5773195876288659
+  },
+  {
+   "word": "'[v][i][esh]'",
+   "from_": "i",
+   "to": "i:",
+   "share": 0.5463917525773195
+  },
+  {
+   "word": "'[w][e][esh]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.7319587628865979
+  },
+  {
+   "word": "'[w][retracted_a][t]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.6288659793814433
+  },
+  {
+   "word": "'[w][u][k]'",
+   "from_": "u",
+   "to": "u:",
+   "share": 0.5463917525773195
+  },
+  {
+   "word": "'[z][e][esh]'",
+   "from_": "e",
+   "to": "e:",
+   "share": 0.6804123711340206
+  },
+  {
+   "word": "'[z][retracted_a][k]'",
+   "from_": "retracted_a",
+   "to": "retracted_a:",
+   "share": 0.5876288659793815
+  }
+ ],
+ "mean_rep": 17.628865979381445,
+ "adults_with_duplicate_class": 97,
+ "n_adults": 97,
+ "language_died": false
+}

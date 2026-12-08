@@ -22,6 +22,10 @@ max_e2 = e2_max()
 min_e2 = e2_min()
 
 import Vowel, Word, datetime
+
+#Print the cross-category matching diagnostic in vowel_match_nh.
+#It fires many thousands of times per step; batch runs can set Agent.CROSS_CAT_DIAG = False.
+CROSS_CAT_DIAG = True
 from random import uniform, randint
 
 class Agent:
@@ -432,7 +436,7 @@ class Agent:
 					heaviest = phone.weight
 					closest = d
 				# cross-category diagnostic
-				if phone.name != v.name:
+				if CROSS_CAT_DIAG and phone.name != v.name:
 					nh_result = nh(phone, w)
 					print(f"  CROSS-CAT: heard {v.name}, considering {phone.name} "
 						f"weight={phone.weight:.4f}, nh={nh_result}, "

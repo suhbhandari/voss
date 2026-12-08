@@ -1,6 +1,6 @@
 # prints "name<TAB>seed<TAB>json" lines for the parameter checks
 import json
-B = {"lang_fn": "spanish"}           # sweep baseline = current defaults, Spanish 5-vowel system
+B = {"lang_fn": "spanish", "num_repeats": 20, "anc_group_size": 100}  # sweep baseline: current defaults, Spanish, paper num_repeats=20, smaller ancestor group for speed
 def J(name, seed, **kw):
     p = dict(B); p.update(kw); print(f"{name}\t{seed}\t{json.dumps(p)}")
 for s in (1, 2):
