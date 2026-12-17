@@ -50,6 +50,20 @@ PRESETS = {
     "danish_gif": dict(PAPER_COMMON, lang_fn="danish", fam_size=2, contact_agents=50,
         armchair_var=True, _sampling="phones", _cycles=40,
         _about="Repo GIF danish_phones_shift.gif: Danish, family 2, 50 contacts, armchair, 40 cycles (about 2 lifespans)."),
+    # Section 6 Karaja runs (perception 2.0, noise .25, add-on 1.0, 200 cycles). The PDF does not
+    # give family/contacts/sampling for these; family 2, 20 contacts, phone sampling are assumed.
+    "karaja_fig8": dict(PAPER_COMMON, lang_fn="karaja", perception=2.0, prox=1.0, fam_size=2,
+        contact_agents=20, child_conflicts=True, merge_chance=49, _sampling="phones", _cycles=200,
+        _about="PDF Fig 8: Karaja, conflict resolution on, merging and shifting, 200 cycles (about 6 lifespans)."),
+    "karaja_fig9": dict(PAPER_COMMON, lang_fn="karaja", perception=2.0, prox=1.0, fam_size=2,
+        contact_agents=20, child_conflicts=True, merge_chance=0, _sampling="phones", _cycles=200,
+        _about="PDF Fig 9: as Fig 8 but merging only."),
+    "karaja_fig10": dict(PAPER_COMMON, lang_fn="karaja", perception=2.0, prox=1.0, fam_size=2,
+        contact_agents=20, child_conflicts=True, merge_chance=100, _sampling="phones", _cycles=200,
+        _about="PDF Fig 10: as Fig 8 but shifting only."),
+    "karaja_fig12": dict(PAPER_COMMON, lang_fn="karaja", perception=2.0, prox=-1, fam_size=2,
+        contact_agents=20, child_conflicts=False, _sampling="phones", _cycles=200,
+        _about="PDF Fig 12: as Fig 8 but proximity effects disabled."),
     "welsh": dict(perception=0.75, prox=-1, phone_radius=0.5, phone_radius_noise=0.5,
         num_repeats=20, lang_fn="welsh", fam_size=2, contact_agents=50, contact_words=10,
         _sampling="phones", _cycles=100,
@@ -128,9 +142,29 @@ def word_rows(g):
     return out
 
 
+CONFLICTS = {}
+
+
+def count_conflicts(Agent):
+    '''Count proximity-conflict resolutions (no effect on the simulation).'''
+    A = Agent.Agent
+    for name, label in (("merge_mid", "midpoint_merges"), ("merge_abs", "absorptions"),
+                        ("shift_wall_bias", "shifts"), ("shift_away", "shifts")):
+        f = getattr(A, name)
+        if getattr(f, "_counted", False):
+            continue
+        def wrap(self, *a, _f=f, _l=label):
+            CONFLICTS[_l] = CONFLICTS.get(_l, 0) + 1
+            return _f(self, *a)
+        wrap._counted = True
+        setattr(A, name, wrap)
+
+
 def run_one(args, preset_name, armchair, seed, outdir):
     Game_fns, Convention, Agent = load_game()
     Agent.CROSS_CAT_DIAG = args.diagnostics
+    count_conflicts(Agent)
+    CONFLICTS.clear()
     pre = dict(PRESETS[preset_name])
     sampling = pre.pop("_sampling", None)
     cycles = pre.pop("_cycles", 1)
@@ -174,7 +208,8 @@ def run_one(args, preset_name, armchair, seed, outdir):
         "lang_fn", "perception", "prox", "phone_radius", "phone_radius_noise", "adapt_perc",
         "armchair_var", "length_flag", "l_prod", "l_perc", "fam_size", "contact_agents",
         "contact_words", "num_repeats", "lex_size", "anc_group_size", "growth_rate",
-        "population_max", "age_limit", "age_adult", "social")}
+        "population_max", "age_limit", "age_adult", "social",
+        "child_conflicts", "reweigh", "merge_chance")}
     used.update(cycles=(None if args.generations else cycles), generations=args.generations, sampling=("vowels" if g.find_prototypes == g.vowel_protos else "phones"),
                 seed=seed, preset=preset_name, log_every=args.log_every)
     os.makedirs(outdir, exist_ok=True)
@@ -253,6 +288,8 @@ def run_one(args, preset_name, armchair, seed, outdir):
         sum(disp) / len(disp), max(disp), len(disp)))
     s.append("  words whose majority vowel changed: %d (quality %d, length only %d)" % (
         len(changed), len(quality), len(changed) - len(quality)))
+    s.append("  proximity conflicts resolved: %d midpoint merges, %d absorptions, %d shifts" % (
+        CONFLICTS.get("midpoint_merges", 0), CONFLICTS.get("absorptions", 0), CONFLICTS.get("shifts", 0)))
     if "language has died" in log.getvalue():
         s.append("  WARNING: the language died (no speakers to learn from)")
     txt = "\n".join(s)

@@ -55,6 +55,11 @@ class Game_fns:
 		#PROX NOTE: prox is in ERB units and is added to vowel.weight
 		self.l_prod = 50
 		self.l_perc = 50
+		#VoSS 2026: proximity-conflict switches (see Agent.word_match / Agent.settle).
+		#Defaults keep the pre-2026 behaviour.
+		self.child_conflicts = False	#children resolve proximity conflicts after each word (paper 5.2 steps 6-7)
+		self.reweigh = False			#re-weight phones by functional load after each word
+		self.merge_chance = 49			#0 = merging only, 100 = shifting only, 49 = both (about 50/50)
 		self.num_adults = self.anc_group_size
 		self.num_children = 0
 		self.num_babies = 0
@@ -1539,6 +1544,9 @@ class Game_fns:
 		Sets up a population of Agents at midpoint of their lifespan.
 		Here's where we drop off a group of adult same-language speakers on an island.
 		'''
+		Agent.Agent.CHILD_CONFLICTS = bool(self.child_conflicts)
+		Agent.Agent.REWEIGH = bool(self.reweigh)
+		Agent.Agent.MERGE_CHANCE = self.merge_chance
 		lf = self.length_flag
 		al = self.age_limit
 		ags = self.anc_group_size

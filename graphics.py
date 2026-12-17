@@ -205,7 +205,8 @@ class GraphWin(tk.Canvas if tk is not None else object):
 
     def __init__(self, title="Graphics Window",
                  width=200, height=200, autoflush=True):
-        master = tk.Toplevel(_root._get())
+        _r = _root._get()
+        master = tk.Toplevel(_r)
         master.protocol("WM_DELETE_WINDOW", self.close)
         tk.Canvas.__init__(self, master, width=width, height=height)
         self.master.title(title)

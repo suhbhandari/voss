@@ -36,6 +36,12 @@ class Agent:
 	#an age (initially zero),
 	#a binary discern/ignore length flag,
 	#perception in ERB units"""
+
+	#VoSS 2026 switches, shared by all agents and set by Game_fns.strap_game.
+	#Defaults keep the pre-2026 behaviour.
+	CHILD_CONFLICTS = False	#children settle proximity conflicts after each word
+	REWEIGH = False			#phones re-weighted by functional load after each word
+	MERGE_CHANCE = 49		#conflict strategy: 0 = merging only, 100 = shifting only, 49 = both
 	
 	def __init__(self, g, a, perc, prox, phone_radius, noise, lf, adapt, prestige, l_prod, l_perc):
 		'''Arguments: generation number gen and agent index a.
@@ -643,10 +649,17 @@ class Agent:
 				print(", adds", w.id, "to vocabulary", end="")
 				
 		#update weights
-		#self.weigh_vowels()
-		#uncomment both of these to reinstate conflict resolution
-		#self.settle_conflicts()
-		#self.weigh_vowels()
+		#VoSS 2026: these were commented out; now switchable (off by default,
+		#which keeps the previous behaviour). Set from Game_fns:
+		#  child_conflicts -> children resolve proximity conflicts after each word
+		#                     (paper section 5.2, Diffuse steps 6-7)
+		#  reweigh         -> re-weight phones by functional load after each word
+		if Agent.CHILD_CONFLICTS:
+			self.weigh_vowels()
+			self.settle_conflicts()
+			self.weigh_vowels()
+		elif Agent.REWEIGH:
+			self.weigh_vowels()
 
 
 
@@ -735,9 +748,11 @@ class Agent:
 		'''Determine whether a vowel needs to shift/merge'''
 		
 		#Chance to avoid (shift_away) or merge (merge_abs) 
-		merge_chance = 49 
-		#merge_chance = 0 -> merging only
-		#merge_chance = 100 -> shifting only
+		#VoSS 2026: was hard-coded 49; now Agent.MERGE_CHANCE (Game_fns.merge_chance)
+		merge_chance = Agent.MERGE_CHANCE
+		#merge_chance = 0 -> merging only (weaker phone always absorbed)
+		#merge_chance = 100 -> shifting only (weaker phone always shifts away)
+		#equal-weight phones still merge at their midpoint in every setting
 		
 		if (v1 in self.repertoire and
 			v2 in self.repertoire):

@@ -45,6 +45,12 @@ python3 run_voss.py --preset spanish --set perception=3.0 contact_agents=50 age_
   `contact_agents`, `contact_words`, `num_repeats`, `l_prod`, `l_perc`,
   `anc_group_size`, `growth_rate`, `population_max`, `age_limit`.
 - `--armchair on|off|both` switches armchair mode. `both` runs it each way with the same seed.
+- Proximity-conflict resolution (paper section 5.2, steps 6–7) is **off by default**,
+  as in the code since 2017. Turn it on with `--set child_conflicts=true`. Choose
+  the strategy with `merge_chance=49` (both, the default), `0` (merging only) or
+  `100` (shifting only). `reweigh=true` re-weights phones by functional load without
+  resolving conflicts. The presets `karaja_fig8`, `karaja_fig9`, `karaja_fig10` and
+  `karaja_fig12` use the section 6 Karaja settings.
 - `--plots` also saves the end-of-run displacement chart as EPS. It needs Tk.
   On a Linux server with no screen, use `xvfb-run -a python3 run_voss.py ... --plots`.
 - `--diagnostics` turns the CROSS-CAT matching trace back on. It prints a very large amount of output.

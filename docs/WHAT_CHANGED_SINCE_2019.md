@@ -35,6 +35,21 @@ nothing on the same seeds.
 
 A same-seed run gives identical results before and after these changes.
 
+## 3b. Proximity-conflict switches (added 2026-12-17, off by default)
+
+In the code since 2017, children's conflict resolution and functional-load re-weighting
+(paper section 5.2, Diffuse steps 6–7) were commented out, and the merge/shift split was
+hard-coded. They are now parameters in `Game_fns`:
+
+| parameter | default | meaning |
+|---|---|---|
+| `child_conflicts` | False | after each word, a child re-weights its phones, settles proximity conflicts and re-weights again (the commented-out code, restored as it was) |
+| `reweigh` | False | re-weight phones by functional load after each word, without conflict resolution |
+| `merge_chance` | 49 | when weights differ: 0 = always absorb (merging only), 100 = always shift (shifting only), 49 = about 50/50. Equal weights always merge at the midpoint. |
+
+With the defaults, results are identical to before (verified on the same seed, in normal and armchair mode).
+Note: any proximity add-on of 0 or less disables shifting and absorbing (`Agent.settle`), not about −4 as the PDF says.
+
 ## 4. Things worth knowing when reading old results
 
 - **"Cycles" are not generations.** `charon` adds one to the cycle counter whenever the oldest
