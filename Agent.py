@@ -24,8 +24,9 @@ min_e2 = e2_min()
 import Vowel, Word, datetime
 
 #Print the cross-category matching diagnostic in vowel_match_nh.
-#It fires many thousands of times per step; batch runs can set Agent.CROSS_CAT_DIAG = False.
-CROSS_CAT_DIAG = True
+#Off by default: it prints many thousands of lines per step. Set to True
+#(or use run_voss.py --diagnostics) to trace cross-category matches.
+CROSS_CAT_DIAG = False
 from random import uniform, randint
 
 class Agent:

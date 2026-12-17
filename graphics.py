@@ -157,8 +157,11 @@ import time, os, sys
 
 try:  # import as appropriate for 2.x vs. 3.x
    import tkinter as tk
-except:
-   import Tkinter as tk
+except ImportError:
+   try:
+      import Tkinter as tk
+   except ImportError:
+      tk = None   # VoSS 2026: no Tk installed; simulations still run, windows can't open
 
 
 ##########################################################################
@@ -173,8 +176,22 @@ UNSUPPORTED_METHOD = "Object doesn't support operation"
 BAD_OPTION = "Illegal option value"
 DEAD_THREAD = "Graphics thread quit unexpectedly"
 
-_root = tk.Tk()
-_root.withdraw()
+class _LazyRoot:
+    '''VoSS 2026: create the hidden Tk root only when a window is first needed,
+    so the simulation can be imported and run on machines with no display.'''
+    _tk = None
+    def _get(self):
+        if _LazyRoot._tk is None:
+            if tk is None:
+                raise GraphicsError("tkinter is not installed, so VoSS cannot open windows. "
+                                    "Install Tk support for Python, or use run_voss.py without --plots.")
+            _LazyRoot._tk = tk.Tk()
+            _LazyRoot._tk.withdraw()
+        return _LazyRoot._tk
+    def __getattr__(self, name):
+        return getattr(self._get(), name)
+
+_root = _LazyRoot()
 
 def update():
     _root.update()
@@ -182,13 +199,13 @@ def update():
 ############################################################################
 # Graphics classes start here
         
-class GraphWin(tk.Canvas):
+class GraphWin(tk.Canvas if tk is not None else object):
 
     """A GraphWin is a toplevel window for displaying graphics."""
 
     def __init__(self, title="Graphics Window",
                  width=200, height=200, autoflush=True):
-        master = tk.Toplevel(_root)
+        master = tk.Toplevel(_root._get())
         master.protocol("WM_DELETE_WINDOW", self.close)
         tk.Canvas.__init__(self, master, width=width, height=height)
         self.master.title(title)
@@ -727,7 +744,7 @@ class Entry(GraphicsObject):
         self.anchor = p.clone()
         #print self.anchor
         self.width = width
-        self.text = tk.StringVar(_root)
+        self.text = tk.StringVar(_root._get())
         self.text.set("")
         self.fill = "gray"
         self.color = "black"
@@ -818,10 +835,10 @@ class Image(GraphicsObject):
         self.imageId = Image.idCount
         Image.idCount = Image.idCount + 1
         if len(pixmap) == 1: # file name provided
-            self.img = tk.PhotoImage(file=pixmap[0], master=_root)
+            self.img = tk.PhotoImage(file=pixmap[0], master=_root._get())
         else: # width and height provided
             width, height = pixmap
-            self.img = tk.PhotoImage(master=_root, width=width, height=height)
+            self.img = tk.PhotoImage(master=_root._get(), width=width, height=height)
                 
     def _draw(self, canvas, options):
         p = self.anchor

@@ -1,3 +1,88 @@
+# VoSS — Vowel System Sandbox (2026 update)
+
+This is a fork of [Language-Science-Models-Lab/voss](https://github.com/Language-Science-Models-Lab/voss).
+The original repository is left untouched as the archive. In this fork, the
+2019 public code is kept on the branch `archive-2019-public`. `master` holds
+the current development code, updated to run on current Python.
+
+**What changed since the 2019 release:** [docs/WHAT_CHANGED_SINCE_2019.md](docs/WHAT_CHANGED_SINCE_2019.md).
+**Parameter checks and results:** [docs/UPDATE_AND_PARAMETER_CHECKS_2026-12.md](docs/UPDATE_AND_PARAMETER_CHECKS_2026-12.md).
+
+## Quick start
+
+You need Python 3.9 or newer (tested on 3.12, 3.13 and 3.14). Nothing else is
+needed for simulation runs. Optional extras:
+- **Tk** (`tkinter`), for the interactive menu and charts. The python.org
+  installers include it. On Homebrew: `brew install python-tk`. On Ubuntu:
+  `sudo apt install python3-tk`.
+- **matplotlib** (`pip install matplotlib`), for `tools/plot_centers.py`.
+
+```
+git clone https://github.com/suhbhandari/voss.git
+cd voss
+python3 run_voss.py --list-presets
+```
+
+### One-command runs
+
+```
+python3 run_voss.py --preset spanish                     # paper Fig 6 settings (20 cycles)
+python3 run_voss.py --preset danish                      # paper Fig 7 settings (armchair, 10 cycles)
+python3 run_voss.py --preset default                     # the code's current defaults
+python3 run_voss.py --preset spanish --generations 20    # 20 full lifespans
+python3 run_voss.py --preset spanish --generations 5 --armchair both   # armchair off and on, same seed
+python3 run_voss.py --preset spanish --generations 5 --seeds 1 2 3
+python3 run_voss.py --preset spanish --set perception=3.0 contact_agents=50 age_limit=60
+```
+
+- `--generations N` runs exactly N lifespans (N × `age_limit` steps).
+- `--cycles N` uses the program's own cycle counter, as in the paper. **Note:**
+  after the first lifespan, the program counts one cycle per step, so the paper's
+  "20 cycles" is about 1.5 lifespans, not 20 generations. See
+  [docs/WHAT_CHANGED_SINCE_2019.md](docs/WHAT_CHANGED_SINCE_2019.md).
+- `--set NAME=VALUE` changes any parameter in `Game_fns.__init__`. Examples:
+  `perception`, `prox`, `phone_radius`, `phone_radius_noise`, `fam_size`,
+  `contact_agents`, `contact_words`, `num_repeats`, `l_prod`, `l_perc`,
+  `anc_group_size`, `growth_rate`, `population_max`, `age_limit`.
+- `--armchair on|off|both` switches armchair mode. `both` runs it each way with the same seed.
+- `--plots` also saves the end-of-run displacement chart as EPS. It needs Tk.
+  On a Linux server with no screen, use `xvfb-run -a python3 run_voss.py ... --plots`.
+- `--diagnostics` turns the CROSS-CAT matching trace back on. It prints a very large amount of output.
+
+Each run writes a folder under `runs/`:
+
+| file | contents |
+|---|---|
+| `params.json` | every parameter used; the same parameters and seed reproduce the run exactly |
+| `centers.csv` | mean F1/F2 (Hz and ERB), length and displacement of each vowel class at every step; `generation` = step / lifespan |
+| `words.csv` | final per-word prototypes, displacement, and which vowel category most adults now use for the word |
+| `summary.txt` | the short summary printed at the end |
+
+To plot the trajectories (vowel chart plus displacement over generations):
+
+```
+python3 tools/plot_centers.py runs/spanish_s1
+python3 tools/plot_centers.py runs/spanish_normal_s1 runs/spanish_armchair_s1   # side by side
+```
+
+**Run time.** Run time grows roughly in proportion to population × lexicon × `num_repeats`.
+On one core, the Spanish preset (about 180 agents) takes about 4 minutes per lifespan.
+Separate seeds can run in parallel, one per core.
+Displacement at generation 0 is not zero with vowel sampling, because it
+measures coarticulated pronunciations against the base vowels.
+
+### Interactive menu (as before)
+
+```
+python3 Game_fns.py
+```
+
+The menu works as described below. It needs Tk.
+
+---
+
+# Original README (2017–2019)
+
 # Vowel System Sandbox -- Complex system model of language change
 
 Vowel System Sandbox (VoSS) is an agent based model (ABM) of language in a complex dynamic system (CDS). The agents interact with each other to learn and pass on their vowel inventories while phonetic and phonological changes in the convention (i.e. the vowel phonemic inventory) are tracked. The software is free to use and open-source to anyone interested in seeing vowel systems change in a virtual community of children learning from their parents. 
